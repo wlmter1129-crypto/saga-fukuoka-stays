@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>佐賀 × 福岡 7天6夜住宿討論小本本</title>
+
+  <!-- 繁體中文繪本字體 Huninn + 後備字體 -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Huninn&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet" />
+
+  <!-- Leaflet 地圖樣式 -->
+  <link
+    rel="stylesheet"
+    href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+    crossorigin=""
+  />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="page-shell">
+    <!-- 頁首：旅程資訊＋繪本風小火車插畫＋預算切換＋旅伴身分 -->
+    <header class="site-header" role="banner">
+      <div class="header-top">
+        <div class="brand-area">
+          <div class="brand-illu" aria-hidden="true">
+            <svg viewBox="0 0 251 66" width="210" height="55" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <circle cx="28" cy="20" r="10" fill="#F6D27A" stroke="#3E3A39" stroke-width="2.6"/>
+              <path d="M84 18C84 14 88 11 92 12C95 9 101 10 103 14C106 14 108 17 107 20H82C80 19 81 18 84 18Z" fill="#FFFFFF" stroke="#3E3A39" stroke-width="2.4" stroke-linejoin="round"/>
+              <path d="M52 54V37L46 37L55 29L64 37L58 37V54" fill="#FFFFFF" stroke="#3E3A39" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+              <path d="M44 42H66" stroke="#3E3A39" stroke-width="2.6" stroke-linecap="round"/>
+              <rect x="52" y="43" width="6" height="6" rx="1" fill="#A8D3E6" stroke="#3E3A39" stroke-width="2"/>
+              <path d="M122 30C120 26 123 23 121 19" stroke="#F2A497" stroke-width="2.5" stroke-linecap="round"/>
+              <path d="M131 29C129 25 132 22 130 18" stroke="#F2A497" stroke-width="2.5" stroke-linecap="round"/>
+              <rect x="112" y="34" width="30" height="20" rx="5" fill="#F2A497" stroke="#3E3A39" stroke-width="2.6"/>
+              <path d="M119 42H135" stroke="#FFFCF6" stroke-width="2.6" stroke-linecap="round"/>
+              <path d="M160 54V42C160 33 170 28 182 28C194 28 204 33 204 42V54" fill="#A8D3E6" stroke="#3E3A39" stroke-width="2.6" stroke-linejoin="round"/>
+              <path d="M168 54V43H196V54" fill="#FFFFFF" stroke="#3E3A39" stroke-width="2.2"/>
+              <circle cx="215" cy="22" r="3" fill="#F6D27A" stroke="#3E3A39" stroke-width="2"/>
+              <path d="M218 22V12L227 10V19" stroke="#3E3A39" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+              <circle cx="224" cy="20" r="3" fill="#F2A497" stroke="#3E3A39" stroke-width="2"/>
+              <path d="M8 56H243" stroke="#3E3A39" stroke-width="3" stroke-linecap="round"/>
+              <g class="brand-train">
+                <rect x="74" y="40" width="32" height="14" rx="4" fill="#B9DAA5" stroke="#3E3A39" stroke-width="2.6"/>
+                <rect x="79" y="44" width="7" height="5" rx="1.5" fill="#FFFCF6" stroke="#3E3A39" stroke-width="1.8"/>
+                <rect x="90" y="44" width="7" height="5" rx="1.5" fill="#FFFCF6" stroke="#3E3A39" stroke-width="1.8"/>
+                <path d="M77 43H102" stroke="#FFFFFF" stroke-width="1.6" stroke-linecap="round"/>
+                <circle cx="82" cy="56" r="3.2" fill="#FFFFFF" stroke="#3E3A39" stroke-width="2.4"/>
+                <circle cx="98" cy="56" r="3.2" fill="#FFFFFF" stroke="#3E3A39" stroke-width="2.4"/>
+              </g>
+            </svg>
+          </div>
+          <div class="title-block">
+            <h1>佐賀 × 福岡 7天6夜住宿討論小本本</h1>
+            <p class="trip-meta">
+              <span class="meta-pill">📅 2027.04.20–04.26（6晚）</span>
+              <span class="meta-pill">👥 2 位成人</span>
+              <span class="meta-pill">💱 參考匯率 1 JPY = 0.2065 TWD</span>
+              <span class="meta-pill" id="voteProgressPill">🗳️ 已表態 0/10 間</span>
+            </p>
+          </div>
+        </div>
+
+        <div class="header-actions">
+          <!-- Google 雲端試算表同步狀態 -->
+          <div class="cloud-sync-pill">
+            <button
+              type="button"
+              id="cloudSyncStatusBtn"
+              class="cloud-status-btn sync-off"
+              title="設定或檢視 Google 試算表雲端同步"
+            >
+              ☁️ 雲端未設定
+            </button>
+            <button
+              type="button"
+              id="cloudSyncNowBtn"
+              class="cloud-refresh-btn"
+              title="立即與 Google 試算表同步"
+              hidden
+            >
+              ↻
+            </button>
+          </div>
+
+          <!-- 旅伴切換器 -->
+          <div class="companion-switcher" role="group" aria-label="切換發言旅伴">
+            <span class="switcher-label">正在投票：</span>
+            <button type="button" class="companion-btn active" data-companion="A">旅伴 A</button>
+            <button type="button" class="companion-btn" data-companion="B">旅伴 B</button>
+          </div>
+
+          <!-- 總花費預估與眼睛切換按鈕 -->
+          <div class="budget-pill" aria-live="polite">
+            <div class="budget-text">
+              <span class="budget-label">已選組合試算（<span id="selectedCount">1</span>/4 段）</span>
+              <strong id="headerTotalCost" class="budget-amount">—</strong>
+            </div>
+            <button
+              type="button"
+              id="toggleBudgetBtn"
+              class="icon-eye-btn"
+              aria-label="顯示或隱藏試算金額"
+              aria-pressed="true"
+              title="切換金額顯示"
+            >
+              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z"/>
+                <circle cx="12" cy="12" r="3"/>
+              </svg>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <section class="alerts-strip" aria-label="住宿實測重點提醒">
+        <div class="alerts-grid" id="alertsContainer"></div>
+      </section>
+    </header>
+
+    <!-- 主工作區：桌面左地圖、右住宿討論；手機垂直堆疊 -->
+    <main class="workspace" id="workspace">
+      <!-- 左側：地圖與交通距離分析 -->
+      <section class="mappanel" id="mappanel" aria-label="住宿地圖與交通分析">
+        <div class="panel-header mapheading">
+          <div class="panel-title-group">
+            <span class="panel-badge">MAP</span>
+            <h2>位置地圖＆交通距離</h2>
+          </div>
+          <div class="map-header-actions">
+            <button type="button" id="toggleLandmarksBtn" class="map-ctrl-btn active" aria-pressed="true">
+              顯示車站／場館
+            </button>
+            <button type="button" id="fitAllBtn" class="map-ctrl-btn">
+              全區縮放
+            </button>
+          </div>
+        </div>
+
+        <!-- 地區快速縮放列 + 圖源切換 -->
+        <div class="map-region-bar">
+          <div class="map-region-group" role="group" aria-label="地圖區域快速切換">
+            <button type="button" class="region-zoom-btn active" data-stage="all">全行程區域</button>
+            <button type="button" class="region-zoom-btn" data-stage="saga">D1–2 佐賀</button>
+            <button type="button" class="region-zoom-btn" data-stage="ureshino">D3 嬉野</button>
+            <button type="button" class="region-zoom-btn" data-stage="karatsu">D4 唐津</button>
+            <button type="button" class="region-zoom-btn" data-stage="fukuoka">D5–6 福岡</button>
+          </div>
+          <div class="map-provider-group" role="group" aria-label="地圖圖源切換">
+            <button type="button" class="provider-btn active" data-provider="gsi">地理院淡色</button>
+            <button type="button" class="provider-btn" data-provider="esri">Esri街道</button>
+            <button type="button" class="provider-btn" data-provider="gmap">Google嵌入</button>
+          </div>
+        </div>
+
+        <!-- Leaflet / Google Maps 嵌入容器 -->
+        <div class="map-canvas-wrap">
+          <div id="map" class="leaflet-map" aria-label="互動式住宿位置地圖"></div>
+          <div id="gmapEmbedWrap" class="gmap-embed-wrap" hidden>
+            <iframe
+              id="gmapEmbedFrame"
+              class="gmap-embed-frame"
+              title="Google 地圖預覽"
+              loading="lazy"
+              referrerpolicy="no-referrer-when-downgrade"
+            ></iframe>
+          </div>
+          <div class="map-legend">
+            <span><i class="dot dot-stay"></i> 候選住宿</span>
+            <span><i class="dot dot-chosen"></i> 已選中</span>
+            <span><i class="dot dot-venue"></i> 演唱會場館</span>
+            <span><i class="dot dot-station"></i> 車站／景點</span>
+          </div>
+        </div>
+
+        <!-- 交通與距離明細面板（珊瑚粉標頭、可收合） -->
+        <div class="routepanel" id="routepanel">
+          <button type="button" class="routepanel-header" id="routeToggleBtn" aria-expanded="true">
+            <span>🚆 聚焦房源交通距離＆場館對照</span>
+            <span class="collapse-chevron" aria-hidden="true">▾</span>
+          </button>
+          <div class="routepanel-body" id="routeDetailBody"></div>
+        </div>
+      </section>
+
+      <!-- 右側：住宿分段切換、篩選與討論卡片 -->
+      <section class="calendarpanel" id="calendarpanel" aria-label="各晚住宿比較與討論">
+        <div class="panel-header calendar-toolbar">
+          <div class="panel-title-group">
+            <span class="panel-badge badge-gold">STAYS</span>
+            <h2>住宿候補評比與票選</h2>
+          </div>
+          <div class="view-mode-toggle" role="group" aria-label="切換檢視模式">
+            <button type="button" class="view-btn active" data-view="cards">卡片討論</button>
+            <button type="button" class="view-btn" data-view="compare">表格並排</button>
+          </div>
+        </div>
+
+        <!-- 日期／城市站點列（含滑動 SVG 小圖標） -->
+        <div class="stage-track-wrap">
+          <div class="stage-illust-track" aria-hidden="true">
+            <div class="stage-mover" id="stageMover">
+              <svg id="stageMiniSvg" viewBox="0 0 40 30" width="40" height="30" fill="none" xmlns="http://www.w3.org/2000/svg"></svg>
+            </div>
+          </div>
+          <div class="stage-tabs" role="tablist" aria-label="選擇城市天數">
+            <button type="button" class="stage-tab active" role="tab" aria-selected="true" data-stage="all">
+              <span class="tab-day">全部</span>
+              <span class="tab-city">10 間候補</span>
+            </button>
+            <button type="button" class="stage-tab" role="tab" aria-selected="false" data-stage="saga">
+              <span class="tab-day">D1–2 (4/20–22)</span>
+              <span class="tab-city">佐賀市 · 2</span>
+            </button>
+            <button type="button" class="stage-tab" role="tab" aria-selected="false" data-stage="ureshino">
+              <span class="tab-day">D3 (4/22–23)</span>
+              <span class="tab-city">嬉野 · 1 已訂</span>
+            </button>
+            <button type="button" class="stage-tab" role="tab" aria-selected="false" data-stage="karatsu">
+              <span class="tab-day">D4 (4/23–24)</span>
+              <span class="tab-city">唐津市 · 2</span>
+            </button>
+            <button type="button" class="stage-tab" role="tab" aria-selected="false" data-stage="fukuoka">
+              <span class="tab-day">D5–6 (4/24–26)</span>
+              <span class="tab-city">福岡市 · 5</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- 設施篩選、排序與幣別切換 -->
+        <div class="filter-bar">
+          <div class="filter-chips" id="facilityFilters" role="group" aria-label="依設施條件篩選">
+            <button type="button" class="filter-chip" data-filter="votedLike">❤️ 只看有人想選</button>
+            <button type="button" class="filter-chip" data-filter="privateBath">獨立衛浴</button>
+            <button type="button" class="filter-chip" data-filter="parking">有停車位</button>
+            <button type="button" class="filter-chip" data-filter="washer">有洗衣機</button>
+            <button type="button" class="filter-chip" data-filter="selfCheckIn">自助入住</button>
+            <button type="button" class="filter-chip" data-filter="luggage">可寄放行李</button>
+            <button type="button" class="filter-chip" data-filter="bathtub">有浴缸/溫泉</button>
+          </div>
+          <div class="sort-currency-row">
+            <label class="select-wrap">
+              <span>排序</span>
+              <select id="sortSelect" aria-label="排序住宿">
+                <option value="default">行程順序</option>
+                <option value="scoreDesc">綜合評分（0–10）：高 → 低</option>
+                <option value="priceAsc">單晚價格：低 → 高</option>
+                <option value="priceDesc">單晚價格：高 → 低</option>
+                <option value="ratingDesc">平台星等：高 → 低</option>
+              </select>
+            </label>
+            <button type="button" id="currencyToggleBtn" class="currency-btn" title="切換主要顯示幣別">
+              幣別：<strong>TWD 為主</strong>
+            </button>
+          </div>
+        </div>
+
+        <!-- 內容區：卡片列表 / 表格比較 -->
+        <div class="listings-container" id="listingsContainer"></div>
+      </section>
+    </main>
+
+    <!-- 底部固定綠色工具按鈕與向上展開選單 -->
+    <div class="floating-dock">
+      <div class="dock-menu" id="dockMenu" hidden>
+        <button type="button" class="dock-item" id="openCloudModalBtn">☁️ Google 雲端試算表同步設定</button>
+        <button type="button" class="dock-item" id="copyShareLinkBtn">🔗 複製帶雲端設定的分享網址</button>
+        <button type="button" class="dock-item" id="openSummaryModalBtn">📊 檢視 6 晚最終組合試算</button>
+        <button type="button" class="dock-item" id="copyMarkdownBtn">📋 複製討論摘要（貼給旅伴）</button>
+        <button type="button" class="dock-item" id="exportJsonBtn">💾 匯出投票與筆記 JSON</button>
+        <label class="dock-item dock-file-label">
+          📂 匯入投票筆記 JSON
+          <input type="file" id="importJsonInput" accept="application/json" hidden />
+        </label>
+        <button type="button" class="dock-item dock-danger" id="resetDataBtn">↺ 清除我的投票與筆記</button>
+      </div>
+      <div class="dock-pill-bar">
+        <button type="button" class="dock-summary-shortcut" id="quickSummaryBtn">
+          🧳 6晚試算：<span id="dockTotalPreview">—</span>
+        </button>
+        <button
+          type="button"
+          class="dock-fab"
+          id="dockToggleBtn"
+          aria-expanded="false"
+          aria-controls="dockMenu"
+          title="開啟工具與分享選單"
+        >
+          <svg class="dock-icon" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round">
+            <path d="M4 7h16M4 12h16M4 17h16"/>
+          </svg>
+          <span>工具與分享</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- 最終 6 晚組合試算 Modal -->
+    <div class="modal-backdrop" id="summaryModal" hidden role="dialog" aria-modal="true" aria-labelledby="summaryModalTitle">
+      <div class="modal-card">
+        <div class="modal-header">
+          <h3 id="summaryModalTitle">🧳 7天6夜 最終住宿組合試算</h3>
+          <button type="button" class="modal-close-btn" id="closeSummaryModalBtn" aria-label="關閉視窗">✕</button>
+        </div>
+        <div class="modal-body" id="summaryModalBody"></div>
+        <div class="modal-footer">
+          <button type="button" class="btn-primary" id="modalCopyBtn">📋 複製 LINE 討論摘要</button>
+          <button type="button" class="btn-secondary" id="modalCloseBtn2">關閉</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Google 雲端試算表同步設定 Modal -->
+    <div class="modal-backdrop" id="cloudSyncModal" hidden role="dialog" aria-modal="true" aria-labelledby="cloudModalTitle">
+      <div class="modal-card">
+        <div class="modal-header">
+          <h3 id="cloudModalTitle">☁️ Google 試算表自動同步設定</h3>
+          <button type="button" class="modal-close-btn" id="closeCloudModalBtn" aria-label="關閉視窗">✕</button>
+        </div>
+        <div class="modal-body">
+          <p style="margin:0 0 10px;font-size:0.88rem;">
+            連結您自己的 Google 試算表後，您與旅伴在各自手機／電腦投票與寫備註會每 <strong>15 秒自動雙向同步</strong>，打開 Google 雲端試算表也能直接看到完整選擇表格！
+          </p>
+
+          <div class="cloud-steps-box">
+            <strong>📋 快速設定步驟（約 2 分鐘，完全免費）</strong>
+            <ol>
+              <li>在 Google 雲端硬碟建立一份空白「Google 試算表」。</li>
+              <li>上方選單點 <strong>擴充功能 → Apps Script</strong>，清空預設內容。</li>
+              <li>點擊下方按鈕複製同步腳本並貼上，按儲存：</li>
+            </ol>
+            <button type="button" class="btn-secondary" id="copyGasCodeBtn" style="margin-bottom:8px;">
+              📋 一鍵複製 Apps Script 程式碼（Code.gs）
+            </button>
+            <ol start="4">
+              <li>點右上 <strong>部署 → 新增部署作業 → 類型選「網頁應用程式」</strong>。</li>
+              <li>執行身分選「<strong>我</strong>」、誰可以存取務必選「<strong>所有人</strong>」，完成授權部署後複製網址貼到下方：</li>
+            </ol>
+          </div>
+
+          <label class="gas-label" for="gasUrlInput">Google Apps Script 網頁應用程式網址（Web App URL）</label>
+          <div class="gas-input-row">
+            <input
+              type="url"
+              id="gasUrlInput"
+              class="note-input"
+              placeholder="https://script.google.com/macros/s/.../exec"
+              autocomplete="off"
+            />
+          </div>
+          <p id="cloudModalStatus" class="cloud-modal-status">目前狀態：尚未設定（僅存於本機瀏覽器）</p>
+
+          <div id="shareSectionBox" class="share-section-box" hidden>
+            <label class="gas-label" for="publicSiteUrlInput">🌐 網站對外網址（已部署的公開網址，例如 Netlify / GitHub Pages）</label>
+            <input
+              type="url"
+              id="publicSiteUrlInput"
+              class="note-input"
+              placeholder="https://你的網站名稱.netlify.app/"
+              autocomplete="off"
+            />
+            <label class="gas-label" for="shareUrlPreview" style="margin-top:8px;">🔗 產生給旅伴的分享網址預覽</label>
+            <div class="gas-input-row">
+              <input
+                type="text"
+                id="shareUrlPreview"
+                class="note-input"
+                readonly
+                aria-label="給旅伴的分享網址"
+              />
+              <button type="button" class="btn-secondary" id="copyPreviewUrlBtn" style="white-space:nowrap;">📋 複製</button>
+            </div>
+            <p id="shareLocalWarning" class="share-local-warning" hidden>
+              ⚠️ 目前分享網址開頭為本機限定（127.0.0.1／localhost），旅伴的手機會打不開！請先將「住宿討論網站」資料夾部署到 Netlify Drop / GitHub Pages，並將公開網址貼入上方「網站對外網址」欄位再複製。
+            </p>
+          </div>
+        </div>
+        <div class="modal-footer" style="flex-wrap:wrap;justify-content:space-between;">
+          <button type="button" class="btn-danger-outline" id="disconnectGasBtn" hidden>🔌 中斷雲端連線</button>
+          <div style="display:flex;flex-wrap:wrap;gap:8px;margin-left:auto;">
+            <button type="button" class="btn-secondary" id="modalShareLinkBtn" hidden>🔗 複製分享網址給旅伴</button>
+            <button type="button" class="btn-primary" id="saveGasUrlBtn">✅ 儲存並立即同步</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+  </div>
+
+  <!-- Leaflet JS -->
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
